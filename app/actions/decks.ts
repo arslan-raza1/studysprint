@@ -83,3 +83,23 @@ export async function getDeck(id: string): Promise<Deck | null> {
 
   return data
 }
+
+/**
+ * Deletes a deck by ID.
+ * Cards are automatically deleted via cascade in the database.
+ */
+export async function deleteDeck(id: string): Promise<ActionResult> {
+  if (!id || typeof id !== 'string') {
+    return { success: false, error: 'Deck ID is required' }
+  }
+
+  const { error } = await supabase.from('decks').delete().eq('id', id)
+
+  if (error) {
+    console.error('Error deleting deck:', error)
+    return { success: false, error: 'Failed to delete deck' }
+  }
+
+  revalidatePath('/')
+  return { success: true }
+}

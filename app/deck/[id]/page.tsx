@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { getDeck } from '@/app/actions/decks'
 import { getCards } from '@/app/actions/cards'
 import AddCardForm from '@/app/components/AddCardForm'
+import DeleteDeckButton from '@/app/components/DeleteDeckButton'
 
 type Props = {
   params: Promise<{ id: string }>
@@ -38,12 +39,15 @@ export default async function DeckPage({ params }: Props) {
                 {cards.length} {cards.length === 1 ? 'card' : 'cards'}
               </p>
             </div>
-            <Link
-              href={`/deck/${id}/study`}
-              className="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg transition-colors"
-            >
-              Study
-            </Link>
+            <div className="flex items-center gap-4">
+              <DeleteDeckButton deckId={id} />
+              <Link
+                href={`/deck/${id}/study`}
+                className="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg transition-colors"
+              >
+                Study
+              </Link>
+            </div>
           </div>
         </div>
 
