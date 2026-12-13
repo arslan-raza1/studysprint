@@ -73,7 +73,7 @@ export default function DeleteDeckButton({ deckId }: Props) {
           />
 
           {/* Modal */}
-          <div className="relative bg-[var(--color-surface)] rounded-lg shadow-xl max-w-sm w-full p-6 animate-in fade-in zoom-in-95 duration-200">
+          <div className="relative bg-[var(--color-surface)] rounded-lg shadow-xl max-w-sm w-full p-6 animate-modal">
             <h2
               id="delete-modal-title"
               className="text-lg font-semibold text-[var(--color-ink)] mb-2"

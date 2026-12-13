@@ -1,10 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
 import type { Card } from '@/app/actions/cards'
 import { updateCardBox } from '@/app/actions/cards'
 import { getNextCard, moveCard } from '@/lib/leitner'
+import StudyState from '@/app/components/StudyState'
 
 type Props = {
   deckId: string
@@ -22,106 +22,13 @@ export default function StudySession({ deckId, initialCards }: Props) {
 
   // Empty deck state
   if (initialCards.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
-        <div className="bg-[var(--color-surface)] rounded-lg shadow-sm border border-gray-100 p-8 max-w-sm w-full">
-          <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-gray-100 flex items-center justify-center">
-            <svg
-              className="w-6 h-6 text-[var(--color-slate)]"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-              />
-            </svg>
-          </div>
-          <p className="text-[var(--color-ink)] font-medium mb-2">
-            No cards to study
-          </p>
-          <p className="text-[var(--color-slate)] text-sm mb-4">
-            Add some cards to this deck first.
-          </p>
-          <Link
-            href={`/deck/${deckId}`}
-            className="inline-flex items-center text-[var(--color-ocean)] hover:text-[var(--color-ocean-dark)] font-medium text-sm transition-colors"
-          >
-            <svg
-              className="w-4 h-4 mr-1"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M15 19l-7-7 7-7"
-              />
-            </svg>
-            Back to deck
-          </Link>
-        </div>
-      </div>
-    )
+    return <StudyState deckId={deckId} variant="empty" />
   }
 
   // Session complete state
   if (!currentCard) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
-        <div className="bg-[var(--color-surface)] rounded-lg shadow-sm border border-gray-100 p-8 max-w-sm w-full">
-          <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-green-100 flex items-center justify-center">
-            <svg
-              className="w-6 h-6 text-[var(--color-sage)]"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M5 13l4 4L19 7"
-              />
-            </svg>
-          </div>
-          <p className="text-[var(--color-ink)] font-medium mb-2">
-            Session complete!
-          </p>
-          <p className="text-[var(--color-slate)] text-sm mb-4">
-            You studied {studiedIds.size}{' '}
-            {studiedIds.size === 1 ? 'card' : 'cards'}.
-          </p>
-          <Link
-            href={`/deck/${deckId}`}
-            className="inline-flex items-center text-[var(--color-ocean)] hover:text-[var(--color-ocean-dark)] font-medium text-sm transition-colors"
-          >
-            <svg
-              className="w-4 h-4 mr-1"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M15 19l-7-7 7-7"
-              />
-            </svg>
-            Back to deck
-          </Link>
-        </div>
-      </div>
+      <StudyState deckId={deckId} variant="complete" studiedCount={studiedIds.size} />
     )
   }
 
@@ -129,6 +36,7 @@ export default function StudySession({ deckId, initialCards }: Props) {
     if (!currentCard || isUpdating) return
     setIsUpdating(true)
 
+    const originalCard = currentCard
     const updatedCard = moveCard(currentCard, correct)
 
     // Optimistic update: show next card immediately
@@ -139,7 +47,31 @@ export default function StudySession({ deckId, initialCards }: Props) {
     setShowAnswer(false)
 
     try {
-      await updateCardBox(currentCard.id, updatedCard.box)
+      const result = await updateCardBox(currentCard.id, updatedCard.box)
+      if (!result.success) {
+        // Revert optimistic update on failure
+        setCards((prev) =>
+          prev.map((c) => (c.id === originalCard.id ? originalCard : c))
+        )
+        setStudiedIds((prev) => {
+          const next = new Set(prev)
+          next.delete(originalCard.id)
+          return next
+        })
+        // Could show error toast here, but for now just revert silently
+        console.error('Failed to save progress:', result.error)
+      }
+    } catch {
+      // Network error - revert optimistic update
+      setCards((prev) =>
+        prev.map((c) => (c.id === originalCard.id ? originalCard : c))
+      )
+      setStudiedIds((prev) => {
+        const next = new Set(prev)
+        next.delete(originalCard.id)
+        return next
+      })
+      console.error('Network error saving progress')
     } finally {
       setIsUpdating(false)
     }
