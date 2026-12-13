@@ -1,0 +1,67 @@
+'use server'
+
+import { supabase } from '@/lib/supabase'
+import { validateDeckName } from '@/lib/validation'
+import { revalidatePath } from 'next/cache'
+
+export type Deck = {
+  id: string
+  name: string
+  created_at: string
+}
+
+export type ActionResult = {
+  success: boolean
+  error?: string
+  deck?: Deck
+}
+
+/**
+ * Creates a new deck with the given name.
+ * Returns the created deck or an error message.
+ */
+export async function createDeck(formData: FormData): Promise<ActionResult> {
+  const name = formData.get('name')
+
+  if (typeof name !== 'string') {
+    return { success: false, error: 'Deck name is required' }
+  }
+
+  const validation = validateDeckName(name)
+  if (!validation.valid) {
+    return { success: false, error: validation.error }
+  }
+
+  const trimmedName = name.trim()
+
+  const { data, error } = await supabase
+    .from('decks')
+    .insert({ name: trimmedName })
+    .select()
+    .single()
+
+  if (error) {
+    console.error('Error creating deck:', error)
+    return { success: false, error: 'Failed to create deck' }
+  }
+
+  revalidatePath('/')
+  return { success: true, deck: data }
+}
+
+/**
+ * Fetches all decks ordered by creation date (newest first).
+ */
+export async function getDecks(): Promise<Deck[]> {
+  const { data, error } = await supabase
+    .from('decks')
+    .select('*')
+    .order('created_at', { ascending: false })
+
+  if (error) {
+    console.error('Error fetching decks:', error)
+    return []
+  }
+
+  return data || []
+}
