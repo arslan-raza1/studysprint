@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { validateDeckName } from './validation'
+import { validateDeckName, validateCard } from './validation'
 
 describe('validateDeckName', () => {
   it('returns valid for a normal deck name', () => {
@@ -40,6 +40,76 @@ describe('validateDeckName', () => {
 
   it('trims the name before validation', () => {
     const result = validateDeckName('  My Deck  ')
+    expect(result.valid).toBe(true)
+  })
+})
+
+describe('validateCard', () => {
+  it('returns valid for a card with both front and back', () => {
+    const result = validateCard('What is 2+2?', 'Four')
+    expect(result.valid).toBe(true)
+    expect(result.errors).toEqual({})
+  })
+
+  it('returns error for empty front', () => {
+    const result = validateCard('', 'Some answer')
+    expect(result.valid).toBe(false)
+    expect(result.errors.front).toBe('Front is required')
+  })
+
+  it('returns error for whitespace-only front', () => {
+    const result = validateCard('   ', 'Some answer')
+    expect(result.valid).toBe(false)
+    expect(result.errors.front).toBe('Front is required')
+  })
+
+  it('returns error for empty back', () => {
+    const result = validateCard('Some question', '')
+    expect(result.valid).toBe(false)
+    expect(result.errors.back).toBe('Back is required')
+  })
+
+  it('returns error for whitespace-only back', () => {
+    const result = validateCard('Some question', '   ')
+    expect(result.valid).toBe(false)
+    expect(result.errors.back).toBe('Back is required')
+  })
+
+  it('returns errors for both empty front and back', () => {
+    const result = validateCard('', '')
+    expect(result.valid).toBe(false)
+    expect(result.errors.front).toBe('Front is required')
+    expect(result.errors.back).toBe('Back is required')
+  })
+
+  it('returns error for front exceeding 200 characters', () => {
+    const longFront = 'a'.repeat(201)
+    const result = validateCard(longFront, 'Answer')
+    expect(result.valid).toBe(false)
+    expect(result.errors.front).toBe('Front must be 200 characters or less')
+  })
+
+  it('returns error for back exceeding 200 characters', () => {
+    const longBack = 'a'.repeat(201)
+    const result = validateCard('Question', longBack)
+    expect(result.valid).toBe(false)
+    expect(result.errors.back).toBe('Back must be 200 characters or less')
+  })
+
+  it('returns valid for front exactly 200 characters', () => {
+    const exactFront = 'a'.repeat(200)
+    const result = validateCard(exactFront, 'Answer')
+    expect(result.valid).toBe(true)
+  })
+
+  it('returns valid for back exactly 200 characters', () => {
+    const exactBack = 'a'.repeat(200)
+    const result = validateCard('Question', exactBack)
+    expect(result.valid).toBe(true)
+  })
+
+  it('trims front and back before validation', () => {
+    const result = validateCard('  Question  ', '  Answer  ')
     expect(result.valid).toBe(true)
   })
 })

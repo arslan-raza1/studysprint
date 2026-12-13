@@ -1,4 +1,8 @@
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { getDeck } from '@/app/actions/decks'
+import { getCards } from '@/app/actions/cards'
+import AddCardForm from '@/app/components/AddCardForm'
 
 type Props = {
   params: Promise<{ id: string }>
@@ -6,6 +10,13 @@ type Props = {
 
 export default async function DeckPage({ params }: Props) {
   const { id } = await params
+
+  const deck = await getDeck(id)
+  if (!deck) {
+    notFound()
+  }
+
+  const cards = await getCards(id)
 
   return (
     <main className="min-h-screen bg-gray-50 py-8 px-4">
@@ -17,17 +28,46 @@ export default async function DeckPage({ params }: Props) {
           ← Back to Decks
         </Link>
 
-        <div className="bg-white rounded-lg shadow p-6">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">
-            Deck Details
+        <div className="bg-white rounded-lg shadow p-6 mb-6">
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">
+            {deck.name}
           </h1>
-          <p className="text-gray-600">
-            Deck ID: {id}
-          </p>
-          <p className="text-gray-500 mt-4">
-            Card management coming in the next ticket.
+          <p className="text-gray-500">
+            {cards.length} {cards.length === 1 ? 'card' : 'cards'}
           </p>
         </div>
+
+        <div className="mb-6">
+          <AddCardForm deckId={id} />
+        </div>
+
+        {cards.length > 0 && (
+          <div className="space-y-4">
+            <h2 className="text-lg font-semibold text-gray-900">Cards</h2>
+            {cards.map((card) => (
+              <div
+                key={card.id}
+                className="bg-white rounded-lg shadow p-4 border-l-4 border-blue-500"
+              >
+                <div className="mb-2">
+                  <span className="text-xs font-medium text-gray-500 uppercase">
+                    Front
+                  </span>
+                  <p className="text-gray-900">{card.front}</p>
+                </div>
+                <div>
+                  <span className="text-xs font-medium text-gray-500 uppercase">
+                    Back
+                  </span>
+                  <p className="text-gray-900">{card.back}</p>
+                </div>
+                <div className="mt-2 text-xs text-gray-400">
+                  Box {card.box}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </main>
   )

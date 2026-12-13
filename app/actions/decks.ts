@@ -65,3 +65,21 @@ export async function getDecks(): Promise<Deck[]> {
 
   return data || []
 }
+
+/**
+ * Fetches a single deck by ID.
+ */
+export async function getDeck(id: string): Promise<Deck | null> {
+  const { data, error } = await supabase
+    .from('decks')
+    .select('*')
+    .eq('id', id)
+    .single()
+
+  if (error) {
+    console.error('Error fetching deck:', error)
+    return null
+  }
+
+  return data
+}
