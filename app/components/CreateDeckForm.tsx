@@ -14,24 +14,28 @@ export function CreateDeckForm() {
   )
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form action={formAction} className="flex flex-col gap-3">
       <div>
-        <label htmlFor="deck-name" className="block text-sm font-medium text-gray-700 mb-1">
-          Deck Name
+        <label
+          htmlFor="deck-name"
+          className="block text-sm font-medium text-[var(--color-ink)] mb-1.5"
+        >
+          Deck name
         </label>
         <input
           type="text"
           id="deck-name"
           name="name"
           maxLength={80}
-          placeholder="Enter deck name (1-80 characters)"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          placeholder="e.g., Spanish vocabulary"
+          className="w-full px-3 py-2.5 text-base border border-gray-300 rounded-md bg-white focus:ring-2 focus:ring-[var(--color-ocean)] focus:border-transparent transition-shadow"
           disabled={isPending}
+          aria-describedby={state.error ? 'deck-error' : undefined}
         />
       </div>
 
       {state.error && (
-        <p className="text-red-600 text-sm" role="alert">
+        <p id="deck-error" className="text-[var(--color-coral)] text-sm" role="alert">
           {state.error}
         </p>
       )}
@@ -39,9 +43,35 @@ export function CreateDeckForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="px-4 py-2.5 bg-[var(--color-ocean)] text-white font-medium rounded-md hover:bg-[var(--color-ocean-dark)] focus:ring-2 focus:ring-[var(--color-ocean)] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
       >
-        {isPending ? 'Creating...' : 'Create Deck'}
+        {isPending ? (
+          <span className="flex items-center justify-center gap-2">
+            <svg
+              className="animate-spin h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <circle
+                className="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                strokeWidth="4"
+              />
+              <path
+                className="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+              />
+            </svg>
+            Creating...
+          </span>
+        ) : (
+          'Create deck'
+        )}
       </button>
     </form>
   )
