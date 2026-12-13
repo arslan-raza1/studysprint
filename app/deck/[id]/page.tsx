@@ -29,12 +29,22 @@ export default async function DeckPage({ params }: Props) {
         </Link>
 
         <div className="bg-white rounded-lg shadow p-6 mb-6">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">
-            {deck.name}
-          </h1>
-          <p className="text-gray-500">
-            {cards.length} {cards.length === 1 ? 'card' : 'cards'}
-          </p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900 mb-2">
+                {deck.name}
+              </h1>
+              <p className="text-gray-500">
+                {cards.length} {cards.length === 1 ? 'card' : 'cards'}
+              </p>
+            </div>
+            <Link
+              href={`/deck/${id}/study`}
+              className="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg transition-colors"
+            >
+              Study
+            </Link>
+          </div>
         </div>
 
         <div className="mb-6">

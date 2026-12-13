@@ -87,3 +87,29 @@ export async function getCards(deckId: string): Promise<Card[]> {
 
   return data || []
 }
+
+/**
+ * Updates a card's box number.
+ * Used by study mode to track Leitner progress.
+ */
+export async function updateCardBox(
+  cardId: string,
+  newBox: number
+): Promise<{ success: boolean; error?: string }> {
+  // Validate box range
+  if (newBox < 1 || newBox > 5) {
+    return { success: false, error: 'Box must be between 1 and 5' }
+  }
+
+  const { error } = await supabase
+    .from('cards')
+    .update({ box: newBox })
+    .eq('id', cardId)
+
+  if (error) {
+    console.error('Error updating card box:', error)
+    return { success: false, error: 'Failed to update card' }
+  }
+
+  return { success: true }
+}
